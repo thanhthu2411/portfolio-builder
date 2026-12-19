@@ -7,8 +7,31 @@
 
 ## Git
 ## Express, middleware, errors
-- dotenv looks for .env in the folder where the command is run (npm run dev with "dev" is listed in package.json -> .env in the same folder as package.json)
-- 
+### Node, npm, dotenv, tsx, Vite
+
+**Node**
+- Node runs JavaScript outside the browser (on my computer or a server). It has no `window` or `document`, but it can read files, listen on ports, and read `process.env`.
+- Single-threaded: my JS code runs one thing at a time. Slow jobs (database, files, network) are handled in the background and finish through the event loop.
+- npm comes with Node. It downloads packages into `node_modules` and records them in `package.json`.
+
+**dotenv**
+- Reads the `.env` file when the app starts and copies each KEY=value pair into `process.env`.
+- It looks for `.env` in the folder where the command runs. `npm run dev` runs from the folder with `package.json`, so `.env` goes in `backend/`.
+- Every value is a string, even `PORT=3000`.
+- `import 'dotenv/config'` must be the first import, before any code that reads the values.
+- `.env` never goes on GitHub. `.env.example` (fake values) does.
+
+**tsx**
+- `tsc` checks types. `tsx` runs a `.ts` file by stripping the types and running the JS.
+- tsx does NOT check types, so the server can run while my editor shows type errors.
+- `tsx watch` restarts the server when I save.
+
+**Vite**
+- A JS program that runs on Node, used for the frontend. Browsers only understand HTML, CSS and JS, so Vite (with plugins) turns `.svelte` / `.jsx` / TypeScript into JS the browser can run. It also serves the files and resolves imports from `node_modules`.
+- Dev mode (`npm run dev`): serves at localhost:5173, compiles a file only when the browser asks for it, and updates the page when I save (HMR).
+- Build mode (`npm run build`): bundles and shrinks everything into optimized files to deploy.
+- SvelteKit is built on Vite and adds routing, `load` functions and SSR.
+- Env variables in the frontend are sent to the browser, so SvelteKit only exposes names that start with `PUBLIC_`.
 ## MongoDB queries
 ## Auth (hashing, JWT, cookies)
 ## SvelteKit (load, forms, hooks)
