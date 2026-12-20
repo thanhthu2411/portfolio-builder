@@ -7,7 +7,7 @@
 
 ## Git
 ## Express, middleware, errors
-### Node, npm, dotenv, tsx, Vite
+## Node, npm, dotenv, tsx, Vite
 
 **Node**
 - Node runs JavaScript outside the browser (on my computer or a server). It has no `window` or `document`, but it can read files, listen on ports, and read `process.env`.
@@ -37,4 +37,11 @@
 ## SvelteKit (load, forms, hooks)
 ## JavaScript concepts (closures, this, event loop)
 ## Rendering (CSR, SSR, SSG, hydration)
-## Questions I still have
+## Other notes
+**Embed vs reference in noSQL**
+- Embed small data into each document
+- Reference: store id and use join to get combined data
+**Status codes**
+- 200 OK (for get) 201 Created (for post) 204 No content
+- 400 Bad Request (bad input), 401 Unauthorized (not logged in), 403 Forbidden (not allowed), 404 Not found, 409 Conflict (duplicate when unique required)
+- 500 Server error
