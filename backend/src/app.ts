@@ -1,7 +1,11 @@
 import "dotenv/config"
 import express from "express"
+import {notFound, errorHandler} from "./middleware/errorHandler.js";
+import {AppError} from "./errors/AppError.js";
 
 const app = express()
+
+
 
 app.get("/api/v1/health", (req, res) => {
     res.status(200).json({ok: true})
@@ -11,4 +15,6 @@ app.get("/", (req, res) => {
     res.send("Hello")
 })
 
+app.use(notFound)
+app.use(errorHandler)
 export default app
