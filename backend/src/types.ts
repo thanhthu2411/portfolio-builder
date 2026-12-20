@@ -2,12 +2,14 @@ export interface User {
     _id: string,
     username: string,
     email: string,
-    password: string,
+    passwordHash: string,
     bio?: string,
     avatarUrl?: string,
     isPublic: boolean,
     createdAt: Date
 }
+
+export type SafeUser = Omit<User, 'passwordHash'>;
 
 export interface Project {
     _id: string,
