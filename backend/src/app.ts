@@ -5,8 +5,6 @@ import {AppError} from "./errors/AppError.js";
 
 const app = express()
 
-
-
 app.get("/api/v1/health", (req, res) => {
     res.status(200).json({ok: true})
 })
@@ -14,6 +12,14 @@ app.get("/api/v1/health", (req, res) => {
 app.get("/", (req, res) => {
     res.send("Hello")
 })
+
+app.get('/api/test-error', () => {
+    throw new AppError('Test error', 400);
+});
+
+app.get('/api/test-async-error', async () => {
+    throw new AppError('Test async error', 400);
+});
 
 app.use(notFound)
 app.use(errorHandler)

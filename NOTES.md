@@ -45,3 +45,5 @@
 - 200 OK (for get) 201 Created (for post) 204 No content
 - 400 Bad Request (bad input), 401 Unauthorized (not logged in), 403 Forbidden (not allowed), 404 Not found, 409 Conflict (duplicate when unique required)
 - 500 Server error
+**Init db connection**
+**Error handling flow**
