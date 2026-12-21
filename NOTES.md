@@ -46,4 +46,15 @@
 - 400 Bad Request (bad input), 401 Unauthorized (not logged in), 403 Forbidden (not allowed), 404 Not found, 409 Conflict (duplicate when unique required)
 - 500 Server error
 **Init db connection**
+- get uri -> if !uri, throw new error
+- let db = null
+- define client: MongoClient
+- initDb: if db, return -> await client.connect() -> set db = client
+- getDb: if !db, throw error -> db.db(DB_NAME)
+- closeDb: if db, await db.close() -> set db = null
 **Error handling flow**
+- express stores middlewares in a list. a request walks down that list one entry at a time
+- normal middleware: 3 parameters vs error handler: 4 parameters (err, req, res, next)
+- 2 modes:
+  - normal mode: next() -> move on to the next normal handler
+  - error mode: next(err)/ throw an error -> Express skips every normal handler (3 params) after that & jumps to the error handler (the one with 4 params)
