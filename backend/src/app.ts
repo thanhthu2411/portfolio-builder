@@ -2,10 +2,12 @@ import "dotenv/config"
 import express from "express"
 import {notFound, errorHandler} from "./middleware/errorHandler.js";
 import {AppError} from "./errors/AppError.js";
+import cors from "cors"
 
 const app = express()
-
-app.get("/api/v1/health", (req, res) => {
+app.use(cors({origin: process.env.FRONTEND_URL, credentials: true}))
+app.use(express.json())
+app.get("/api/health", (req, res) => {
     res.status(200).json({ok: true})
 })
 
