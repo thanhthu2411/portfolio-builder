@@ -58,3 +58,11 @@
 - 2 modes:
   - normal mode: next() -> move on to the next normal handler
   - error mode: next(err)/ throw an error -> Express skips every normal handler (3 params) after that & jumps to the error handler (the one with 4 params)
+**Cors**
+  - origin includes: protocol, port and host
+  - Browser enforces same-origin policy: Javascript can't read responses from another origin unless that other origin server gives permission
+  - Server doesn't block the request (it still receives request and answers), it's the browser that refuses to give responses to JavaScript.
+**SvelteKit public and private env variables**
+  - server code stays on the server, and code run in the browser is downloaded and can be read in devtools.
+  - in sveltekit, variables are private by default, private env variables are used in server-only files (+server.ts, ...). SvelteKit doesn't allow you to import them in browser code
+  - Adding `public: true` makes a var public and safe to send to the browser
