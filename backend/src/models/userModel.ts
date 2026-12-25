@@ -14,7 +14,7 @@ async function findUserByUsername(username: string) {
 async function insertNewUser(doc: UserDoc) {
     const userCol = mongoDb.getDb().collection<UserDoc>("users")
     const result  = await userCol.insertOne(doc)
-    return result.insertedId.toString()
+    return result.insertedId
 }
 
 export default {
