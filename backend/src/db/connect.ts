@@ -39,6 +39,14 @@ const getDb = () => {
     return db.db(dbName)
 }
 
+const addIndexToUser = async () => {
+    const usersColl = getDb().collection("users")
+    await Promise.all([
+        usersColl.createIndex({email: 1}, {unique: true}, {}),
+        usersColl.createIndex({username: 1}, {unique: true}, {})
+    ])
+}
+
 const closeDb = async () => {
     if(db) {
         try {
@@ -52,5 +60,6 @@ const closeDb = async () => {
 export default {
     initDb,
     getDb,
+    addIndexToUser,
     closeDb
 }

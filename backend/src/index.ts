@@ -6,6 +6,7 @@ const port = process.env.PORT || 3000
 const start = async () => {
     try {
         await mongoDb.initDb()
+        await mongoDb.addIndexToUser()
         app.listen(port, () => {
             console.log(`Server running on http://localhost:${port}`)
         })
