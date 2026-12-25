@@ -205,16 +205,24 @@ await col.aggregate([
   - None: always sent (requires Secure).
   - Protects against CSRF. It is NOT the same thing as CORS.
 - Note: "site" and "origin" are different. localhost:3000 and localhost:5173 are different origins (CORS cares) but the same site (SameSite cares), so Lax works in development.
+- Site is scheme + registrable domain (google.com), subdomain and port are ignored. Different subdomains of a shared host -> different sites (me.vercel.app  vs	you.vercel.app)
 - My login cookie: `httpOnly: true, sameSite: 'lax', secure: true only in production`.
 
 ### One sentence each: what is XSS? what is CSRF?
 - XSS (cross-site scripting): an attacker gets THEIR JavaScript to run on MY page in another user's browser, usually through user content that isn't escaped (e.g. a project description containing a `<script>` tag). The script can read the page, act as the user, or steal tokens that aren't HttpOnly.
   - Defence: escape output (Svelte's `{value}` does this; `{@html ...}` does not, so avoid it with user content), validate input, HttpOnly cookies.
-  - It matters for my app: other people's portfolio text is shown on public pages.
-- CSRF (cross-site request forgery): a different website makes the victim's browser send a request to my site, and the browser automatically attaches the login cookie, so my server thinks the logged-in user did it (e.g. a hidden form on evil.com that POSTs a delete request).
-  - Defence: SameSite cookies (Lax/Strict), checking the Origin header, CSRF tokens.
-  - CORS does NOT stop CSRF. CORS only stops the attacker's page from READING the response; the request is still sent.
-
+- It matters for my app: other people's portfolio text is shown on public pages.
+  - CSRF (cross-site request forgery): a different website makes the victim's browser send a request to my site, and the browser automatically attaches the login cookie, so my server thinks the logged-in user did it (e.g. a hidden form on evil.com that POSTs a delete request).
+    - Defence: SameSite cookies (Lax/Strict), checking the Origin header, CSRF tokens.
+    - Example: 
+      - You log in to portfolio.com. Your browser stores the cookie.
+      - In another tab you visit evil.com.
+        evil.com has a hidden form that submits automatically:
+          <form action="https://portfolio.com/api/projects/123/delete" method="POST">
+      - Your browser sends that request to portfolio.com and adds your cookie.
+      - Your server sees a valid cookie and thinks you chose to delete the project.
+    - CORS does NOT stop CSRF. CORS only stops the attacker's page from READING the response; the request is still sent and the project is deleted.
+    - SameSite: tell browser whether to attach cookies to a request that starts from a different site. Like in the example, the POST request is sent from evil.com not portfolio.com, so with Lax or Strict mode, browser won't send cookies along with that POST request -> server sees not logged-in and returns 401
 ### A JWT has 3 parts. Can the user read the payload? Can they change it without being caught?
 - Parts: header.payload.signature
   - Header: token type and the signing algorithm (e.g. HS256).
