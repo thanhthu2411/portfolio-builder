@@ -1,5 +1,6 @@
 import 'dotenv/config'
 import mongoDb from "../src/db/connect.js"
+import {ObjectId} from "mongodb";
 
 const daysAgo = (n: number) => new Date(Date.now() - n * 24 * 60 * 60 * 1000)
 
@@ -51,13 +52,18 @@ const findProjectWithOr = async () => {
 }
 const sortProject = async () => {
     const projectCollection = mongoDb.getDb().collection("playground")
-    return await  projectCollection.find().sort({createdAt: -1}).skip(3).limit(4).toArray()
+    return await  projectCollection.find({}).project({ title: 1, _id: 1 }).sort({createdAt: -1}).skip(4).limit(4).toArray()
+}
+
+const updateProject = async () => {
+    const col = mongoDb.getDb().collection("playground")
+    return await col.updateOne({_id: new ObjectId('6b2cc1d7ff51f2d9f44a56c7')}, {$set: {title: "Python application 2026"}})
 }
 
 const init = async () => {
     try {
         await mongoDb.initDb()
-        const result = await sortProject()
+        const result = await updateProject()
         console.log(result)
     } finally {
         await mongoDb.closeDb()

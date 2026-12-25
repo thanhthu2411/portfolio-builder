@@ -33,6 +33,22 @@
 - SvelteKit is built on Vite and adds routing, `load` functions and SSR.
 - Env variables in the frontend are sent to the browser, so SvelteKit only exposes names that start with `PUBLIC_`.
 ## MongoDB queries
+### Order
+- filter -> sort -> skip -> limit
+- 
+### Projection
+- .project({})
+- 1 is for include .project({title: 1, author: 1}) -> return title and author and _id only
+- 0 is for exclude .project({title: 0, author: 0}) -> return everything except title and author
+- don't mix 0 and 1 except _id: .project({title: 1, _id: 0}) -> return title only (no _id)
+- _id is included by default 
+- MongoDb does sorting before projection so it can sort by fields that are not included
+### Limit vs Skip
+- limit(n): return at most n docs (it's page size in pagination)
+- skip(n): throw away the first n docs of the result (where the page starts)
+- skip  = (page - 1) * pageSize
+  limit = pageSize
+- sort vs pagination should go together (sort then paginate)
 ## Auth (hashing, JWT, cookies)
 ## SvelteKit (load, forms, hooks)
 ## JavaScript concepts (closures, this, event loop)
