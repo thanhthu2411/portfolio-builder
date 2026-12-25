@@ -264,3 +264,6 @@ await col.aggregate([
   - server code stays on the server, and code run in the browser is downloaded and can be read in devtools.
   - in sveltekit, variables are private by default, private env variables are used in server-only files (+server.ts, ...). SvelteKit doesn't allow you to import them in browser code
   - Adding `public: true` makes a var public and safe to send to the browser
+**Auth/ Backend validation**
+  - Zod, Ajv and express-validator solve the same core problem: validating untrusted runtime input like req.body, req.params,...
+  - 
