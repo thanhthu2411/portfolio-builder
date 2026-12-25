@@ -2,6 +2,13 @@ import 'dotenv/config'
 import mongoDb from "../src/db/connect.js"
 import {ObjectId} from "mongodb";
 
+interface PlaygroundDoc {
+    title: string
+    tags: string[]
+    views: number
+    createdAt: Date
+}
+
 const daysAgo = (n: number) => new Date(Date.now() - n * 24 * 60 * 60 * 1000)
 
 const seedProjects = async () => {
@@ -60,11 +67,28 @@ const updateProject = async () => {
     return await col.updateOne({_id: new ObjectId('6b2cc1d7ff51f2d9f44a56c7')}, {$set: {title: "Python application 2026"}})
 }
 
+const updateProjectWithPush = async () => {
+    const col = mongoDb.getDb().collection<PlaygroundDoc>("playground")
+    return await col.updateOne({_id: new ObjectId('6b2cc1d7ff51f2d9f44a56c7')}, {$pull: {tags: "Python"}})
+}
+
+const updateManyProjects = async () => {
+    const col = mongoDb.getDb().collection<PlaygroundDoc>("playground")
+    return await col.updateMany({}, {$inc: {views: 1}})
+}
+
+const deleteProject = async () => {
+    const col = mongoDb.getDb().collection("playground")
+    return await col.deleteMany({views: 1})
+}
+
+
+
 const init = async () => {
     try {
         await mongoDb.initDb()
-        const result = await updateProject()
-        console.log(result)
+        const result = await deleteProject()
+        console.log(result.deletedCount)
     } finally {
         await mongoDb.closeDb()
     }
