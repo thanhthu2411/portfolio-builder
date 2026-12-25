@@ -179,20 +179,51 @@ await col.aggregate([
 - **`find({ tags: 0, title: 1 })` is a filter, not a projection.** Use `.project()`.
 - **Without `.toArray()`** I get a cursor object, not documents.
 - **Close the connection** (`closeDb()` in `finally`), or a script never exits.
-
 ## Auth (hashing, JWT, cookies)
+
 ### Why do we HASH passwords instead of saving them as text? (Why hash and not encrypt?)
-- 
+- If the database leaks (or someone with access looks at it), plain-text passwords are exposed, and people reuse passwords on other sites.
+- Hash is one-way: it can't be turned back into the password. At login I hash what the user typed and compare the two hashes (`bcrypt.compare`).
+- Encryption is two-way: with the key, anyone can decrypt all passwords. If the key is stolen, everything is exposed. A hash has no key to steal.
+- Password hashes like bcrypt are deliberately SLOW, which makes guessing millions of passwords expensive.
+
 ### What is a salt?
-- 
+- Hashing the same text always gives the same hash, so attackers use a rainbow table (a precomputed list of hash -> password) to look passwords up.
+- A salt is a random value, different for every user, added to the password before hashing. Same password, different hash.
+- It's not secret. bcrypt stores the salt inside the hash string. It makes precomputed tables useless and means an attacker has to crack each user separately.
+
 ### Session vs JWT: name one difference.
-- 
+- Session: the server keeps the state (in a database, Redis or memory). The cookie only holds a session id, and the server looks it up on every request. Easy to log someone out: delete the session.
+- JWT: the token carries the info itself (e.g. the user id) and is signed. The server just verifies the signature, no lookup. Downside: hard to cancel before it expires, so keep expiry short.
+
 ### What do the cookie flags HttpOnly, Secure and SameSite do?
-- 
+- HttpOnly: JavaScript on the page can't read the cookie (`document.cookie` doesn't show it). The browser still sends it with requests. Protects the token from being stolen by XSS.
+- Secure: the browser only sends the cookie over HTTPS, never plain HTTP. (In development on localhost I leave it off; in production it's on.)
+- SameSite: controls whether the cookie is sent when the request comes from a DIFFERENT site.
+  - Strict: never on cross-site requests.
+  - Lax: not on cross-site POST/PUT/DELETE, but allowed when someone clicks a normal link to my site. Good default.
+  - None: always sent (requires Secure).
+  - Protects against CSRF. It is NOT the same thing as CORS.
+- Note: "site" and "origin" are different. localhost:3000 and localhost:5173 are different origins (CORS cares) but the same site (SameSite cares), so Lax works in development.
+- My login cookie: `httpOnly: true, sameSite: 'lax', secure: true only in production`.
+
 ### One sentence each: what is XSS? what is CSRF?
-- 
+- XSS (cross-site scripting): an attacker gets THEIR JavaScript to run on MY page in another user's browser, usually through user content that isn't escaped (e.g. a project description containing a `<script>` tag). The script can read the page, act as the user, or steal tokens that aren't HttpOnly.
+  - Defence: escape output (Svelte's `{value}` does this; `{@html ...}` does not, so avoid it with user content), validate input, HttpOnly cookies.
+  - It matters for my app: other people's portfolio text is shown on public pages.
+- CSRF (cross-site request forgery): a different website makes the victim's browser send a request to my site, and the browser automatically attaches the login cookie, so my server thinks the logged-in user did it (e.g. a hidden form on evil.com that POSTs a delete request).
+  - Defence: SameSite cookies (Lax/Strict), checking the Origin header, CSRF tokens.
+  - CORS does NOT stop CSRF. CORS only stops the attacker's page from READING the response; the request is still sent.
+
 ### A JWT has 3 parts. Can the user read the payload? Can they change it without being caught?
-- 
+- Parts: header.payload.signature
+  - Header: token type and the signing algorithm (e.g. HS256).
+  - Payload: claims, such as the user id and expiry (`exp`).
+  - Signature: made by signing (header + payload) with a secret that only the server knows.
+- Header and payload are only Base64URL-encoded, which is NOT encryption. Anyone can decode and read them, so never put passwords or private data in the payload.
+- They can't change the payload without being caught: changing it changes what the signature should be, and they can't make a new valid signature without the secret. The server checks with `jwt.verify` (decode alone doesn't check anything) and rejects it.
+- If someone steals a valid token they can use it until it expires. That's why: HttpOnly cookie, short expiry, HTTPS in production.
+
 ## SvelteKit (load, forms, hooks)
 ## JavaScript concepts (closures, this, event loop)
 ## Rendering (CSR, SSR, SSG, hydration)
