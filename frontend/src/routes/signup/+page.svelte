@@ -1,11 +1,51 @@
 <script lang="ts">
+    import {goto} from "$app/navigation";
+    import { PUBLIC_API_URL } from '$app/env/public';
+    
     let form = $state({ username: '', email: '', password: '' });
     let error = $state('');
     let loading = $state(false);
 
     async function handleSubmit(event: SubmitEvent) {
         event.preventDefault();
-        // TODO: send `form` to your register API, set `error` / `loading`, go to /login on success
+        
+        if (loading) return
+        // validate
+        if (!form.username.trim()) {
+            error = "Username is required"
+            return
+        }
+        
+        if (!form.email.trim()) {
+            error = "Email is required"
+            return
+        }
+        
+        if (!form.password.trim()) {
+            error = "Password is required"
+            return
+        }
+        
+        loading = true
+        try {
+            const response = await fetch(`${PUBLIC_API_URL}/api/auth/register`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(form)
+            })
+            if (!response.ok) {
+                const data = await response.json().catch(() => null);
+                error = data?.error?.message ?? 'Could not sign up';
+                return;
+            }
+            
+            const newUser = await response.json()
+            await goto("/")
+        } catch {
+            error = 'Cannot reach the server. Please try again.'
+        } finally {
+            loading = false
+        }
     }
 </script>
 
