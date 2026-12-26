@@ -231,8 +231,51 @@ await col.aggregate([
 - Header and payload are only Base64URL-encoded, which is NOT encryption. Anyone can decode and read them, so never put passwords or private data in the payload.
 - They can't change the payload without being caught: changing it changes what the signature should be, and they can't make a new valid signature without the secret. The server checks with `jwt.verify` (decode alone doesn't check anything) and rejects it.
 - If someone steals a valid token they can use it until it expires. That's why: HttpOnly cookie, short expiry, HTTPS in production.
+### JWT vs Cookies
+	                                    httpOnly cookie	            localStorage + Authorization header
+Sent automatically on every request	    Yes	                        No, your code adds it to each fetch
+JavaScript can read it	                No	                        Yes, so an XSS bug can steal it
+CSRF risk	                            Yes, handled with SameSite	No, since nothing is attached automatically
+SvelteKit server can see it	            Yes	                        No
 
 ## SvelteKit (load, forms, hooks)
+- SvelteKit code runs in 2 places:
+  - a server half (Node): build the first html of a page, run hooks.server.ts and page.server.ts load
+  - a browser half: display the page (help avoid reloading when clicking around)
+- The first page load is build on the server (SSR). the browser gets the html page with data inside. Afterwards, the browser's copy of svelte hydrates the html (it adds click handlers and make the page interactive)
+###  SvelteKit server vs Express server
+- SvelteKit server: build web pages (html) and check logged-in user
+  - the browser sends request to SvelteKit server for a new page
+  - can replace Express server to talk to db and serve api
+  - it serves everyone (build first html page and send it to everyone), so top-level variables may be shared btw users, causing data leak
+- Express server: api (data, rules, auth, db)
+  - the browser (writes) and sveltekit (reads) server call it
+  - Browser sends requests to Express to write/update data, and SvelteKit server sends requests to Express to retrieve data
+### browser → SvelteKit → Express flow
+- The browser asks the SvelteKit server for the HTML
+- The SvelteKit server asks Express for the data (/me, /projects), forwarding the cookie
+- It builds the HTML with that data and sends it back to browser
+
+- In case of `invalidateAll`, the page is already on screen so browser doesn't ask for html again. It sends a data request -> sveltekit server runs `handle` and `loads` functions and returns json -> the page stays but sevlkit swaps in new data
+### locals, `handle()` in `hooks.server.ts`
+- for each request to SvelteKit Server, handle in `hooks.server.ts` runs, creates a fresh `locals`
+- Note: request to SvelteKit Server is the request that the browser sends to sevlte server for a page -> technically, new page new locals
+- locals.user is built on Svelteket server, the layout load returns it. Svelte passes it into each page as `data.user`
+### load function 
+- is re-run only when sth it depends on change like route params, part of url, ...
+### Who calls whom in your app
+Action	                              Path
+Open or refresh any page	          browser → SvelteKit server → Express
+Register, login, logout	              browser → Express directly (needs CORS and credentials: 'include')
+Create, edit, delete a project	      browser → Express directly
+After login or a change: invalidateAll()	browser → SvelteKit server → Express (reload the data)
+Visitor opens /thanhthu	              visitor's browser → SvelteKit server → Express /api/users/thanhthu → HTML
+### Timeline
+1. Open /login (logged out)       browser -> SvelteKit: handle -> locals.user = null -> page shows login form
+2. Submit login                   browser -> Express: cookie set          (SvelteKit not involved)
+3. goto('/', { invalidateAll })   browser -> SvelteKit: handle -> /me -> user -> layout returns { user }
+4. Page redraws                   data.user = you
+
 ## JavaScript concepts (closures, this, event loop)
 ## Rendering (CSR, SSR, SSG, hydration)
 ## Other notes

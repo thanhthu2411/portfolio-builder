@@ -40,7 +40,7 @@
             }
             
             const newUser = await response.json()
-            await goto("/")
+            await goto("/", { refreshAll: true })
         } catch {
             error = 'Cannot reach the server. Please try again.'
         } finally {
