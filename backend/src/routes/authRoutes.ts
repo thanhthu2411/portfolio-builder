@@ -5,7 +5,7 @@ import {Router, type Request, type Response, type NextFunction} from "express"
 
 const router: Router = Router()
 
-router.post("/register", async (req: Request, res: Response, next: NextFunction) => {
+router.post("/auth/register", async (req: Request, res: Response, next: NextFunction) => {
     try {
         const parsed = registerSchema.safeParse(req.body)
         if (!parsed.success) {
