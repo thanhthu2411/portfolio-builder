@@ -16,7 +16,6 @@ export async function verifyToken(token: string) {
         if (typeof payload === "string" || typeof payload.sub !== "string") {
             return null
         }
-        
         return payload.sub //the userId
     } catch(err) {
         return null

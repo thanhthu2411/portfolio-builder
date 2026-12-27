@@ -1,4 +1,6 @@
-
-export const RESERVED_USERNAME = ["login", "signup", "logout", "settings", "logout", 
-                    "projects", "api", "admin", "new", "about", "contact", "dashboard"
-]
+export const cookieOptions = {
+    httpOnly: true,
+    sameSite: 'lax' as const,
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+}
