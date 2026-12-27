@@ -48,7 +48,7 @@ router.post("/auth/login", async (req: Request, res: Response, next: NextFunctio
     }
 })
 
-router.get("/auth/me", requireAuth,async (req: Request, res: Response, next: NextFunction) => {
+router.get("/auth/me", requireAuth, async (req: Request, res: Response, next: NextFunction) => {
     const userId = res.locals.userId
     
     const me = await userServices.getUserById(userId)
@@ -56,5 +56,10 @@ router.get("/auth/me", requireAuth,async (req: Request, res: Response, next: Nex
         throw new AppError("Not logged in", 401)
     }
     return res.status(200).json({me})
+})
+
+router.post("/auth/logout", async (req: Request, res: Response, next: NextFunction) => {
+    res.clearCookie("token", cookieOptions)
+    res.status(204).end()
 })
 export default router
