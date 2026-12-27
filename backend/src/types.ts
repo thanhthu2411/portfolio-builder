@@ -21,3 +21,5 @@ export interface Project {
     imageUrl?: string,
     createdAt: Date
 }
+
+export type UserDoc = Omit<User, '_id'>

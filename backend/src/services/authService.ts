@@ -1,11 +1,16 @@
 import userModel from "../models/userModel.js";
-import type {RegisterInput} from "../validation/auth.js";
+import type {LoginInput, RegisterInput} from "../validation/auth.js";
 import type {SafeUser} from "../types.js";
 import {AppError} from "../errors/AppError.js";
 import bcrypt from "bcryptjs"
-import {MongoServerError} from "mongodb";
-
+import {MongoServerError, type WithId} from "mongodb";
+import {type UserDoc} from "../types.js"
 const SALT_ROUNDS = 10;
+
+export function toSafeUser(user: WithId<UserDoc>): SafeUser {
+    const { passwordHash, _id, ...rest } = user
+    return { _id: _id.toString(), ...rest }
+}
 
 async function registerUser(input: RegisterInput): Promise<SafeUser> {
     const emailExist = await userModel.findUserByEmail(input.email)
@@ -46,6 +51,22 @@ async function registerUser(input: RegisterInput): Promise<SafeUser> {
 
 }
 
+async function loginUser(input: LoginInput) {
+    const user = await userModel.findUserByEmail(input.email)
+    
+    if (!user) {
+        throw new AppError("Credentials are invalid", 401)
+    }
+    
+    const isMatched = await bcrypt.compare(input.password, user.passwordHash)
+    if (!isMatched) {
+        throw new AppError("Credentials are invalid", 401)
+    }
+    
+    return toSafeUser(user)
+}
+
 export default {
-    registerUser
+    registerUser,
+    loginUser
 }
