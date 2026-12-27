@@ -2,6 +2,9 @@ import userServices from "../services/authService.js"
 import {AppError} from "../errors/AppError.js";
 import {type RegisterInput, registerSchema, loginSchema, type LoginInput} from "../validation/auth.js";
 import {Router, type Request, type Response, type NextFunction} from "express"
+import authService from "../services/authService.js";
+import {generateToken} from "../utils.js";
+import {cookieOptions} from "../constants.js";
 
 const router: Router = Router()
 
@@ -22,13 +25,20 @@ router.post("/auth/register", async (req: Request, res: Response, next: NextFunc
     }
 })
 
-router.post("/auth/login", (req: Request, res: Response, next: NextFunction) => {
+router.post("/auth/login", async (req: Request, res: Response, next: NextFunction) => {
     try {
         const parsed = loginSchema.safeParse(req.body)
         if (!parsed.success) {
             throw new AppError(parsed.error.issues[0]?.message ?? "Invalid Input", 400)
         }
         const input: LoginInput = parsed.data
+        const safeUser = await authService.loginUser(input)
+        
+        res.cookie("token", generateToken(safeUser._id), {
+            ...cookieOptions, maxAge: 7 * 24 * 60 * 60 * 1000
+        })
+        
+        res.status(200).json({user: safeUser})
         
     } catch(err) {
         console.error(err)
