@@ -26,6 +26,7 @@
             return
         }
         
+        error=""
         loading = true
         try {
             const response = await fetch(`${PUBLIC_API_URL}/api/auth/register`, {
