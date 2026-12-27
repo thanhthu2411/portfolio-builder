@@ -1,10 +1,12 @@
 import userServices from "../services/authService.js"
+import userModels from "../models/userModel.js"
 import {AppError} from "../errors/AppError.js";
 import {type RegisterInput, registerSchema, loginSchema, type LoginInput} from "../validation/auth.js";
 import {Router, type Request, type Response, type NextFunction} from "express"
 import authService from "../services/authService.js";
 import {generateToken} from "../utils.js";
 import {cookieOptions} from "../constants.js";
+import {requireAuth} from "../middleware/auth.js";
 
 const router: Router = Router()
 
@@ -46,4 +48,13 @@ router.post("/auth/login", async (req: Request, res: Response, next: NextFunctio
     }
 })
 
+router.get("/auth/me", requireAuth,async (req: Request, res: Response, next: NextFunction) => {
+    const userId = res.locals.userId
+    
+    const me = await userServices.getUserById(userId)
+    if (!me) {
+        throw new AppError("Not logged in", 401)
+    }
+    return res.status(200).json({me})
+})
 export default router

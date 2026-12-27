@@ -1,5 +1,6 @@
 import mongoDb from "../db/connect.js"
 import type {User} from "../types.js"
+import {ObjectId} from "mongodb";
 
 type UserDoc = Omit<User, '_id'>
 
@@ -11,6 +12,10 @@ async function findUserByUsername(username: string) {
     const userCol = mongoDb.getDb().collection<UserDoc>("users")
     return await userCol.findOne({username: username})
 }
+async function findUserById(id: string) {
+    const userCol = mongoDb.getDb().collection<UserDoc>("users")
+    return await userCol.findOne({_id: new ObjectId(id)})
+}
 async function insertNewUser(doc: UserDoc) {
     const userCol = mongoDb.getDb().collection<UserDoc>("users")
     const result  = await userCol.insertOne(doc)
@@ -18,5 +23,6 @@ async function insertNewUser(doc: UserDoc) {
 }
 
 export default {
-    findUserByEmail, findUserByUsername, insertNewUser
+    findUserByEmail, findUserByUsername, insertNewUser,
+    findUserById
 }

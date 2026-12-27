@@ -66,7 +66,16 @@ async function loginUser(input: LoginInput) {
     return toSafeUser(user)
 }
 
+async function getUserById(id: string) {
+    const user = await userModel.findUserById(id)
+    if (!user) {
+        throw new AppError("Not logged in", 401)
+    }
+    return toSafeUser(user)
+}
+
 export default {
     registerUser,
-    loginUser
+    loginUser,
+    getUserById
 }
