@@ -9,7 +9,6 @@ export const handle = async ({event, resolve}) => {
                 headers: { cookie }                             
             });
             
-            console.log("Is res ok:", res.ok)
             if (res.ok) {
                 const data = await res.json();
                 event.locals.user = data.user;
