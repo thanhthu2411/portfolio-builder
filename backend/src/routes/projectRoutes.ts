@@ -1,11 +1,13 @@
 import projectServices from "../services/projectServices.js";
 import {Router, type Request, type Response, type NextFunction} from "express"
-const router = Router()
+import {requireAuth} from "../middleware/auth.js";
 
-router.post("/projects", async (req: Request, res: Response, next: NextFunction) => {
+const router: Router = Router()
+
+router.post("/projects", requireAuth, async (req: Request, res: Response, next: NextFunction) => {
     
 })
-router.get("/projects", async (req: Request, res: Response, next: NextFunction) => {
+router.get("/projects", requireAuth, async (req: Request, res: Response, next: NextFunction) => {
     
 })
 

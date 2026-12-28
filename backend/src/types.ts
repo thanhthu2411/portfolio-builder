@@ -15,11 +15,12 @@ export interface Project {
     _id: string,
     ownerId: string,
     title: string,
-    description?: string,
+    description?: string | undefined,
     tags?: string[],
     links?: string[],
-    imageUrl?: string,
+    imageUrl?: string | undefined,
     createdAt: Date
 }
 
 export type UserDoc = Omit<User, '_id'>
+export type ProjectDoc = Omit<Project, '_id'>
