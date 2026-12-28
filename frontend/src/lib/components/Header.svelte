@@ -1,6 +1,6 @@
 <script lang="ts">
     import { page } from '$app/state';
-    import type { SafeUser } from '$lib/types.ts';
+    import type { SafeUser } from '$lib/types';
 
     interface Props {
         user?: SafeUser | null;
