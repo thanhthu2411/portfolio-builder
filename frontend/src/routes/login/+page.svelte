@@ -26,6 +26,7 @@
         try {
             const response = await fetch(`${PUBLIC_API_URL}/api/auth/login`, {
                 method: "POST",
+                credentials: "include",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(form)
             })
@@ -65,7 +66,6 @@
                     type="password"
                     bind:value={form.password}
                     required
-                    minlength="8"
                     autocomplete="current-password"
             />
             
