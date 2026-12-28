@@ -4,7 +4,6 @@
 	import Header from '#lib/components/Header.svelte';
 	
 	let { children, data }: LayoutProps = $props();
-	
 	async function logout() {
 		
 	}

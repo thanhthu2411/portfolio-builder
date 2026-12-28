@@ -1,5 +1,4 @@
 import userServices from "../services/authService.js"
-import userModels from "../models/userModel.js"
 import {AppError} from "../errors/AppError.js";
 import {type RegisterInput, registerSchema, loginSchema, type LoginInput} from "../validation/auth.js";
 import {Router, type Request, type Response, type NextFunction} from "express"
@@ -39,7 +38,6 @@ router.post("/auth/login", async (req: Request, res: Response, next: NextFunctio
         res.cookie("token", generateToken(safeUser._id), {
             ...cookieOptions, maxAge: 7 * 24 * 60 * 60 * 1000
         })
-        
         res.status(200).json({user: safeUser})
         
     } catch(err) {
@@ -55,7 +53,7 @@ router.get("/auth/me", requireAuth, async (req: Request, res: Response, next: Ne
     if (!me) {
         throw new AppError("Not logged in", 401)
     }
-    return res.status(200).json({me})
+    return res.status(200).json({user: me})
 })
 
 router.post("/auth/logout", async (req: Request, res: Response, next: NextFunction) => {
