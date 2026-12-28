@@ -238,6 +238,15 @@ JavaScript can read it	                No	                        Yes, so an XSS
 CSRF risk	                            Yes, handled with SameSite	No, since nothing is attached automatically
 SvelteKit server can see it	            Yes	                        No
 
+### Cookies options
+const cookieOptions = {
+  httpOnly: true,
+  sameSite: 'lax' as const,
+  secure: process.env.NODE_ENV === 'production',
+  path: '/',
+}
+
+
 ## SvelteKit (load, forms, hooks)
 - SvelteKit code runs in 2 places:
   - a server half (Node): build the first html of a page, run hooks.server.ts and page.server.ts load
@@ -275,6 +284,12 @@ Visitor opens /thanhthu	              visitor's browser → SvelteKit server →
 2. Submit login                   browser -> Express: cookie set          (SvelteKit not involved)
 3. goto('/', { invalidateAll })   browser -> SvelteKit: handle -> /me -> user -> layout returns { user }
 4. Page redraws                   data.user = you
+
+### (folderName)
+- is for organizing files, not showing up as part of the url
+- allow several pages to share a layout
+- in the project, i have (auth) and (app). Each folder has it owns `layout.server.ts`. That layout file runs before every page inside.in (app), it redirects to `login` if not logged-in user. in (auth), if there is logged-in user, it redirects to `/`
+
 
 ## JavaScript concepts (closures, this, event loop)
 ## Rendering (CSR, SSR, SSG, hydration)
