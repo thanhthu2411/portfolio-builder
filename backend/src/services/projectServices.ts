@@ -3,8 +3,13 @@ import projectModel from "../models/projectModel.js";
 import type {NewProjectInput} from "../validation/project.js";
 import type {ProjectDoc} from "../types.js";
 
-async function getAllProjects() {
-    
+async function getAllProjects(ownerId: string) {
+    try {
+        const projects = await projectModel.findAllProjects(ownerId)
+        return projects
+    } catch (err) {
+        throw err
+    }
 }
 
 async function createNewProject(input: NewProjectInput, ownerId: string) {

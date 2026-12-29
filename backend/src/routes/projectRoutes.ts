@@ -25,7 +25,14 @@ router.post("/projects", requireAuth, async (req: Request, res: Response, next: 
     }
 })
 router.get("/projects", requireAuth, async (req: Request, res: Response, next: NextFunction) => {
-    
+    const userId = res.locals.userId
+    try {
+        const projects = await projectServices.getAllProjects(userId)
+        res.status(200).json({projects})
+    } catch (err) {
+        console.error(err)
+        return next(err)
+    }
 })
 
 export default router
