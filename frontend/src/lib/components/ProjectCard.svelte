@@ -1,5 +1,5 @@
 <script lang="ts">
-    import type { Project } from "../types.js";
+    import type { Project } from "#lib/types";
 
     interface Props {
         project: Project;
