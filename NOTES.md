@@ -292,9 +292,13 @@ Visitor opens /thanhthu	              visitor's browser → SvelteKit server →
 
 ### +page.ts vs +page.server.ts
 - +page.ts runs on the server for the first load and in the browser for later ones; it can't read cookies.
-- +page.server.ts runs on server only
 - SvelteKit's fetch forwards cookies automatically only to the same origin or a subdomain.
 - Use `page.ts` when it's public data no requiring cookies passing
+- E.g: in the project for homepage, i used `page.server.ts` instead of `page.ts` because 
+  - in `page.server.ts`, cookie is added in fetch using request -> SvelteKit server to Express works
+  - `page.ts` is a universal load so it doesn't have `request` or `cookies` in load function -> can't add cookies -> SK server request to Express returns 401 (not logged-in)
+  
+
 
 ## JavaScript concepts (closures, this, event loop)
 ## Rendering (CSR, SSR, SSG, hydration)
