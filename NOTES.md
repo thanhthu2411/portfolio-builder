@@ -290,6 +290,11 @@ Visitor opens /thanhthu	              visitor's browser → SvelteKit server →
 - allow several pages to share a layout
 - in the project, i have (auth) and (app). Each folder has it owns `layout.server.ts`. That layout file runs before every page inside.in (app), it redirects to `login` if not logged-in user. in (auth), if there is logged-in user, it redirects to `/`
 
+### +page.ts vs +page.server.ts
+- +page.ts runs on the server for the first load and in the browser for later ones; it can't read cookies.
+- +page.server.ts runs on server only
+- SvelteKit's fetch forwards cookies automatically only to the same origin or a subdomain.
+- Use `page.ts` when it's public data no requiring cookies passing
 
 ## JavaScript concepts (closures, this, event loop)
 ## Rendering (CSR, SSR, SSG, hydration)
