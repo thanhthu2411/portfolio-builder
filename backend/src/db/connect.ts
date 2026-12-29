@@ -45,7 +45,7 @@ const addIndexes = async () => {
     await Promise.all([
         usersColl.createIndex({email: 1}, {unique: true}, {}),
         usersColl.createIndex({username: 1}, {unique: true}, {}),
-        proColl.createIndex({ownerId: 1}, {unique: true}, {}),
+        proColl.createIndex({ownerId: 1, createdAt: -1}),
     ])
 }
 
