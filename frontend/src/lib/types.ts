@@ -19,5 +19,5 @@ export interface Project {
     tags?: string[],
     links?: string[],
     imageUrl?: string,
-    createdAt: Date
+    createdAt: string
 }
