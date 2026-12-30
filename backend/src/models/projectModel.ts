@@ -1,6 +1,7 @@
 import mongoDb from "../db/connect.js"
 import type {ProjectDoc} from "../types.js"
 import {ObjectId} from "mongodb";
+import type {NewProjectInput} from "../validation/project.js";
 
 
 async function findAllProjects(ownerId: string) {
@@ -19,7 +20,7 @@ async function insertNewProject(doc: ProjectDoc) {
     return result.insertedId.toString()
 }
 
-async function updateProject(proId: string, ownerId: string, input: ProjectDoc) {
+async function updateProject(proId: string, ownerId: string, input: NewProjectInput) {
     if (!ObjectId.isValid(proId)) return null
     const proCol = mongoDb.getDb().collection("projects")
 

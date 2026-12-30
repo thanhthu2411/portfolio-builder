@@ -29,7 +29,26 @@ async function createNewProject(input: NewProjectInput, ownerId: string) {
     }
 }
 
+async function editProject(proId: string, ownerId: string, input: NewProjectInput) {
+    try {
+        return await projectModel.updateProject(proId, ownerId, input )
+    } catch(err) {
+        throw err
+    }
+}
+
+async function deleteProject(proId: string, ownerId: string) {
+    try {
+        return await projectModel.deleteProject(proId, ownerId)
+    } catch(err) {
+        throw err
+    }
+}
+
+
 export default {
     getAllProjects,
-    createNewProject
+    createNewProject,
+    editProject,
+    deleteProject
 }
