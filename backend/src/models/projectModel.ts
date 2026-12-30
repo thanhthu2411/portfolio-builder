@@ -5,30 +5,32 @@ import type {NewProjectInput} from "../validation/project.js";
 
 
 async function findAllProjects(ownerId: string) {
-    const proCol = mongoDb.getDb().collection("projects")
+    const proCol = mongoDb.getDb().collection<ProjectDoc>("projects")
     const result = proCol.find({ownerId: ownerId}).sort({createdAt: -1})
     return result.toArray()
 }
 
-async function findProjectById(projectId: string) {
-
+async function findProjectById(projectId: string, ownerId: string) {
+    if (!ObjectId.isValid(projectId)) return null;
+    const proCol = mongoDb.getDb().collection<ProjectDoc>("projects")
+    return proCol.findOne({_id: new ObjectId(projectId), ownerId})
 }
 
 async function insertNewProject(doc: ProjectDoc) {
-    const proCol = mongoDb.getDb().collection("projects")
+    const proCol = mongoDb.getDb().collection<ProjectDoc>("projects")
     const result = await proCol.insertOne(doc)
     return result.insertedId.toString()
 }
 
 async function updateProject(proId: string, ownerId: string, input: NewProjectInput) {
-    if (!ObjectId.isValid(proId)) return null
-    const proCol = mongoDb.getDb().collection("projects")
+    if (!ObjectId.isValid(proId)) return null;
+    const proCol = mongoDb.getDb().collection<ProjectDoc>("projects")
 
     const unset: Record<string, ''> = {};
     if (input.description === undefined) unset.description = '';
     if (input.imageUrl === undefined) unset.imageUrl = '';
     return await proCol.findOneAndUpdate({
-        id: new ObjectId(proId),
+        _id: new ObjectId(proId),
         ownerId
     }, {
         $set: input, 
@@ -37,9 +39,10 @@ async function updateProject(proId: string, ownerId: string, input: NewProjectIn
 }
 
 async function deleteProject(proId: string, ownerId: string) {
-    if (!ObjectId.isValid(proId)) return null
-    const proCol = mongoDb.getDb().collection("projects")
-    return await proCol.deleteOne({_id: new ObjectId(proId), ownerId})
+    if (!ObjectId.isValid(proId)) return null;
+    const proCol = mongoDb.getDb().collection<ProjectDoc>("projects")
+    const result = await proCol.deleteOne({_id: new ObjectId(proId), ownerId})
+    return result.deletedCount
 }
 
 

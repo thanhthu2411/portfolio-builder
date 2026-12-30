@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken"
+import {AppError} from "./errors/AppError.js";
 
 
 const JWT_SECRET = process.env.JWT_SECRET
@@ -21,4 +22,11 @@ export function verifyToken(token: string) {
         console.log('verify failed:', err instanceof Error ? err.message : err);
         return null
     }
+}
+
+export function requireParam(value: string | string[] | undefined, name: string): string {
+    if (typeof value !== "string" || value.length ===0) {
+        throw new AppError(`Invalid ${name}`, 400)
+    }
+    return value
 }

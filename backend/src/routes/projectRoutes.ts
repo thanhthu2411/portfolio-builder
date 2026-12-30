@@ -3,6 +3,7 @@ import {Router, type Request, type Response, type NextFunction} from "express"
 import {requireAuth} from "../middleware/auth.js";
 import {AppError} from "../errors/AppError.js";
 import {newProjectSchema} from "../validation/project.js";
+import {requireParam} from "../utils.js";
 
 const router: Router = Router()
 
@@ -34,5 +35,20 @@ router.get("/projects", requireAuth, async (req: Request, res: Response, next: N
         return next(err)
     }
 })
+router.put("/projects/:id", requireAuth, async (req, res) => {
+    const userId = res.locals.userId as string;
+    const  parsed = newProjectSchema.safeParse(req.body)
+    if (!parsed.success) {
+        throw new AppError(parsed.error.issues[0]?.message ?? "Invalid Input", 400)
+    }
+    const input = parsed.data
 
+    const project = await projectServices.editProject(requireParam(req.params.id, "project id"), userId, input);
+    res.status(200).json({ project });
+});
+router.delete("/api/projects/:id", requireAuth, async (req: Request, res: Response, next: NextFunction) => {
+    const userId = res.locals.userId as string;
+    await projectServices.deleteProject(requireParam(req.params.id, "project id"), userId)
+    res.status(204).end()
+})
 export default router
