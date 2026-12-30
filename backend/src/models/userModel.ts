@@ -13,6 +13,7 @@ async function findUserByUsername(username: string) {
     return await userCol.findOne({username: username})
 }
 async function findUserById(id: string) {
+    if (!ObjectId.isValid(id)) return null
     const userCol = mongoDb.getDb().collection<UserDoc>("users")
     return await userCol.findOne({_id: new ObjectId(id)})
 }
