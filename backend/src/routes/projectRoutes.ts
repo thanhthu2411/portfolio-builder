@@ -35,6 +35,13 @@ router.get("/projects", requireAuth, async (req: Request, res: Response, next: N
         return next(err)
     }
 })
+
+router.get("/projects/:id", requireAuth, async (req, res) => {
+    const userId = res.locals.userId as string
+    const project = await projectServices.getProjectById(requireParam(req.params.id, "project id"), userId)
+    res.status(200).json({project})
+})
+
 router.put("/projects/:id", requireAuth, async (req, res) => {
     const userId = res.locals.userId as string;
     const  parsed = newProjectSchema.safeParse(req.body)
