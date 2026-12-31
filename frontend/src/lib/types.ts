@@ -21,3 +21,11 @@ export interface Project {
     imageUrl?: string,
     createdAt: string
 }
+
+export interface ProjectInput {
+    title: string;
+    description?: string;
+    tags: string[];
+    links: string[];
+    imageUrl?: string;
+}
