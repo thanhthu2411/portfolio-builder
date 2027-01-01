@@ -299,9 +299,14 @@ Visitor opens /thanhthu	              visitor's browser → SvelteKit server →
   - `page.ts` is a universal load so it doesn't have `request` or `cookies` in load function -> can't add cookies -> SK server request to Express returns 401 (not logged-in)
   
 ### bind:value
-- 
+- 2-way data binding between an element's value and a variable/state
+- user changes the element value -> the variable gets updated and when variable is changed, the element's value is updated
 
 ## JavaScript concepts (closures, this, event loop)
+### Destructuring, Spread, and Optional Chaining
+- Obj destructuring: {title, ...rest} = project
+- Spread: {...project, title} copy existing fields into a new obj and override duplicate field
+- Optional chaining: project?.description
 ## Rendering (CSR, SSR, SSG, hydration)
 ## Other notes
 **Embed vs reference in noSQL**
@@ -334,4 +339,7 @@ Visitor opens /thanhthu	              visitor's browser → SvelteKit server →
   - Adding `public: true` makes a var public and safe to send to the browser
 **Auth/ Backend validation**
   - Zod, Ajv and express-validator solve the same core problem: validating untrusted runtime input like req.body, req.params,...
-  - 
+**fetch + res.ok + try/catch**
+  - `fetch` only rejects on network-level failures (server down, cors, offline)
+  - try/catch catches network drops
+  - if (!res.ok) catches api rejections so error body isn't treated as valid data
