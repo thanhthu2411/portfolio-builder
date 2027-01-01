@@ -53,7 +53,7 @@ router.put("/projects/:id", requireAuth, async (req, res) => {
     const project = await projectServices.editProject(requireParam(req.params.id, "project id"), userId, input);
     res.status(200).json({ project });
 });
-router.delete("/api/projects/:id", requireAuth, async (req: Request, res: Response, next: NextFunction) => {
+router.delete("/projects/:id", requireAuth, async (req: Request, res: Response, next: NextFunction) => {
     const userId = res.locals.userId as string;
     await projectServices.deleteProject(requireParam(req.params.id, "project id"), userId)
     res.status(204).end()

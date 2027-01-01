@@ -1,9 +1,40 @@
 <script lang="ts">
     import ProjectCard from "#lib/components/ProjectCard.svelte";
+    import type {Project} from "#lib/types.ts";
+    import { PUBLIC_API_URL } from '$app/env/public';
+    import {refreshAll} from "$app/navigation";
 
     let { data } = $props();
 
     const count = $derived(data.projects.length);
+    let deleteError = $state('');
+    let deletingId = $state<string | null>(null);
+    async function deleteProject(project: Project) {
+        if (deletingId) return;                                       
+        if (!confirm(`Delete "${project.title}"? This can't be undone.`)) return;
+
+        deleteError = '';
+        deletingId = project._id;
+
+        try {
+            const res = await fetch(`${PUBLIC_API_URL}/api/projects/${project._id}`, {
+                method: 'DELETE',
+                credentials: 'include'                                    
+            });
+
+            if (!res.ok) {
+                const body = await res.json().catch(() => null);
+                deleteError = body?.error?.message ?? 'Could not delete the project';
+                return;
+            }
+
+            await refreshAll();                                         
+        } catch {
+            deleteError = 'Cannot reach the server. Please try again.';
+        } finally {
+            deletingId = null;
+        }
+    }
 </script>
 
 <svelte:head>
@@ -22,10 +53,13 @@
     </div>
 
     {#if count > 0}
+        {#if deleteError}
+            <p class="error" role="alert">{deleteError}</p>
+        {/if}
         <ul class="grid">
             {#each data.projects as project (project._id)}
                 <li>
-                    <ProjectCard {project} editable />
+                    <ProjectCard {project} editable onDelete={deleteProject} />
                 </li>
             {/each}
         </ul>
@@ -106,6 +140,14 @@
 
     .empty p {
         margin: 0 0 0.75rem;
+    }
+
+    .error {
+        margin: 0 0 1rem;
+        padding: 0.6rem 0.75rem;
+        border-radius: 8px;
+        background: #fee2e2;
+        color: #991b1b;
     }
 
     @media (max-width: 520px) {
