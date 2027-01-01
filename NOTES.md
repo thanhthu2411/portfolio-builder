@@ -298,7 +298,8 @@ Visitor opens /thanhthu	              visitor's browser → SvelteKit server →
   - in `page.server.ts`, cookie is added in fetch using request -> SvelteKit server to Express works
   - `page.ts` is a universal load so it doesn't have `request` or `cookies` in load function -> can't add cookies -> SK server request to Express returns 401 (not logged-in)
   
-
+### bind:value
+- 
 
 ## JavaScript concepts (closures, this, event loop)
 ## Rendering (CSR, SSR, SSG, hydration)

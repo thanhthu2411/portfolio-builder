@@ -1,0 +1,66 @@
+<script lang="ts">
+    import { goto } from '$app/navigation';
+    import { PUBLIC_API_URL } from '$app/env/public';
+    import ProjectForm from '#lib/components/ProjectForm.svelte';
+    import type { ProjectInput } from '#lib/types.js';
+    
+    let {data} = $props()
+    
+    
+    async function editProject(values: ProjectInput) {
+        let response: Response;
+        try {
+            response = await fetch(`${PUBLIC_API_URL}/api/projects/${data.project._id}`, {
+                method: 'PUT',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(values)
+            });
+        } catch {
+            throw new Error('Cannot reach the server. Please try again.');
+        }
+
+        if (!response.ok) {
+            const data = await response.json().catch(() => null);
+            throw new Error(data?.error?.message ?? 'Could not edit the project');
+        }
+
+        await goto('/', { refreshAll: true });
+    }
+</script>
+
+<svelte:head>
+    <title>Edit project | PortfolioBuilder</title>
+</svelte:head>
+
+<div class="page">
+    <p class="intro">Edit your project.</p>
+
+    <ProjectForm
+            heading="Edit the project"
+            submitLabel="Edit project"
+            onSubmit={editProject}
+            initialValues={data.project}
+    />
+</div>
+
+<style>
+    .page {
+        min-height: calc(100vh - 4rem);
+        padding: 1.5rem 1rem 3rem;
+        background: #f9fafb;
+    }
+
+    .intro {
+        max-width: 36rem;
+        margin: 0 auto;
+        color: #6b7280;
+        text-align: center;
+    }
+
+    @media (max-width: 520px) {
+        .page {
+            padding: 1rem 0.75rem 2rem;
+        }
+    }
+</style>
