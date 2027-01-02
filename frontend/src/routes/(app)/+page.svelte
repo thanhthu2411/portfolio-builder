@@ -3,6 +3,7 @@
     import type {Project} from "#lib/types.ts";
     import { PUBLIC_API_URL } from '$app/env/public';
     import {refreshAll} from "$app/navigation";
+    import {getErrorMessage, NETWORK_ERROR_MESSAGE} from "#lib/errors.ts";
 
     let { data } = $props();
 
@@ -24,13 +25,13 @@
 
             if (!res.ok) {
                 const body = await res.json().catch(() => null);
-                deleteError = body?.error?.message ?? 'Could not delete the project';
+                deleteError = await getErrorMessage(res, {404: "Project not found"});
                 return;
             }
 
             await refreshAll();                                         
         } catch {
-            deleteError = 'Cannot reach the server. Please try again.';
+            deleteError = NETWORK_ERROR_MESSAGE;
         } finally {
             deletingId = null;
         }

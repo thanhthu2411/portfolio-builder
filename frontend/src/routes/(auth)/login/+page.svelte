@@ -1,6 +1,7 @@
 <script lang="ts">
     import {goto} from "$app/navigation";
     import { PUBLIC_API_URL } from '$app/env/public';
+    import {getErrorMessage, NETWORK_ERROR_MESSAGE} from "#lib/errors.ts";
     
     let form = $state({ email: '', password: '' });
     let error = $state('');
@@ -32,13 +33,13 @@
             })
             if (!response.ok) {
                 const data = await response.json().catch(() => null);
-                error = data?.error?.message ?? 'Could not log in';
+                error = await getErrorMessage(response, {401: "Invalid email or password"})
                 return;
             }
             
             await goto("/", { refreshAll: true })
         } catch {
-            error = 'Cannot reach the server. Please try again.'
+            error = NETWORK_ERROR_MESSAGE
         } finally {
             loading = false
         }

@@ -2,6 +2,7 @@
     import type { Project, ProjectInput } from '#lib/types.js';
     import TagInput from '#lib/components/TagInput.svelte';
     import LinkListInput from '#lib/components/LinkListInput.svelte';
+    import {NETWORK_ERROR_MESSAGE} from "#lib/errors.ts";
 
     const tagSuggestions = [
         'svelte', 'sveltekit', 'typescript', 'javascript', 'react', 'vue', 'node', 'express',
@@ -49,7 +50,7 @@
         try {
             await onSubmit(toInput());                   // the page decides what "submit" does
         } catch (err) {
-            error = err instanceof Error ? err.message : 'Something went wrong';
+            error = err instanceof Error ? err.message : NETWORK_ERROR_MESSAGE;
         } finally {
             loading = false;
         }

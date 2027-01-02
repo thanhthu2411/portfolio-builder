@@ -1,6 +1,7 @@
 <script lang="ts">
     import {goto} from "$app/navigation";
     import { PUBLIC_API_URL } from '$app/env/public';
+    import {getErrorMessage, NETWORK_ERROR_MESSAGE} from "#lib/errors.ts";
     
     let form = $state({ username: '', email: '', password: '' });
     let error = $state('');
@@ -36,14 +37,14 @@
             })
             if (!response.ok) {
                 const data = await response.json().catch(() => null);
-                error = data?.error?.message ?? 'Could not sign up';
+                error = await getErrorMessage(response, {});
                 return;
             }
             
             const newUser = await response.json()
             await goto("/", { refreshAll: true })
         } catch {
-            error = 'Cannot reach the server. Please try again.'
+            error = NETWORK_ERROR_MESSAGE
         } finally {
             loading = false
         }

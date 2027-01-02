@@ -3,7 +3,8 @@
     import { PUBLIC_API_URL } from '$app/env/public';
     import ProjectForm from '#lib/components/ProjectForm.svelte';
     import type { ProjectInput } from '#lib/types.js';
-    
+    import {NETWORK_ERROR_MESSAGE} from "#lib/errors.ts";
+
     let {data} = $props()
     
     
@@ -16,14 +17,17 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(values)
             });
+
+            if (!response.ok) {
+                const data = await response.json().catch(() => null);
+                throw new Error(data?.error?.message ?? 'Could not edit the project');
+            }
+            
         } catch {
-            throw new Error('Cannot reach the server. Please try again.');
+            throw new Error(NETWORK_ERROR_MESSAGE);
         }
 
-        if (!response.ok) {
-            const data = await response.json().catch(() => null);
-            throw new Error(data?.error?.message ?? 'Could not edit the project');
-        }
+        
 
         await goto('/', { refreshAll: true });
     }
